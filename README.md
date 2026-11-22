@@ -1,4 +1,4 @@
-# UET.CN3124 — Web Security CTF
+# INT3307E_3 — Web Security CTF
 
 Đồ án cá nhân học phần An toàn và an ninh mạng,
 Trường Đại học Công nghệ — ĐHQGHN.
