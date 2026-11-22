@@ -12,3 +12,19 @@ source/safe-content/templates_c/
 # Cấu hình riêng
 .env
 .env.*
+
+# Local backups and generated files
+/backups/
+/tmp/
+*.pyc
+*:Zone.Identifier
+
+# Sensitive files
+**/flag.txt
+**/sc_flag_*.txt
+*.key
+*.pem
+
+# Local editor files
+.vscode/
+.idea/
