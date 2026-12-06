@@ -1,0 +1,4 @@
+go version go1.27.4 linux/amd64
+nginx version: nginx/1.26.3
+Chromium 156.0.8078.114 built on Debian GNU/Linux 13 (trixie)
+ChromeDriver 156.0.8078.114 (ea19f9737303a76e07b53c6a1eec43355aca3b1d-refs/branch-heads/8078_108@{#5})
