@@ -47,7 +47,7 @@ Việc kiểm tra URL chưa đầy đủ kết hợp với sử dụng dữ li�
 
 - Xác định luồng dữ liệu từ HTTP request đến điểm thực thi nguy hiểm.
 - Kiểm chứng Command Injection trong môi trường Docker cục bộ.
-- Xác nhận kết quả thông qua marker thử nghiệm.
+- H13 ghi kết quả tạo marker trong một phép thử. H06 ghi kết quả đọc marker qua HTTP ở phép thử riêng.
 - Đọc được 72 byte khớp mẫu flag từ container local, theo H07.
 - H14 ghi lần chạy trên container original. Mục 8 của `docs/reproduction-guide.md` ghi lần dựng độc lập với TEST_ONLY và kết quả trên clean-test. Hồ sơ ảnh chưa kèm log dựng hoặc đầu ra trực tiếp từ clean-test.
 
@@ -62,8 +62,8 @@ Việc kiểm tra URL chưa đầy đủ kết hợp với sử dụng dữ li�
 ### 3.4. Kết quả kiểm thử bản vá
 
 - Đường khai thác đã kiểm chứng không còn tạo được marker trên bản vá.
-- Duy trì chức năng xử lý dữ liệu hợp lệ.
-- Hai đường dẫn file backup trả HTTP 404 sau khi khắc phục.
+- Đầu vào hợp lệ tạo thêm tệp (H12a) và nội dung tệp khớp giá trị mong đợi (H12b).
+- Hai đường dẫn tệp backup trả HTTP 200 trước khi sửa (H10) và HTTP 404 sau khi sửa (H11).
 - Bộ hồi quy lưu ngày 19/11 ghi nhận 7/7. H09 ghi người thực hiện là trợ lý AI.
 
 ### 3.5. Giới hạn nghiên cứu
@@ -118,8 +118,9 @@ Biện pháp xử lý:
 
 | Phép thử | Phiên bản | Kết quả và bằng chứng |
 |---|---|---|
-| PNG hợp lệ | v1 (18085) | Chấp nhận, ảnh tại B.5 |
-| JPG và TXT | v1 (18085) | Từ chối, ảnh tại B.5 |
+| PNG hợp lệ | v1 (18085) | Chấp nhận, PNG-H14 |
+| JPG | v1 (18085) | Từ chối, PNG-H15 |
+| TXT | v1 (18085) | Từ chối, PNG-H16 |
 | Tệp vượt giới hạn | v1 (18085) | HTTP 400, PNG-H17 |
 | Report hợp lệ | v2-final (18087) | HTTP 200, PNG-H18 |
 | Report thiếu ID | Ghi chú B.5 | HTTP 400, chưa kèm ảnh phản hồi |
