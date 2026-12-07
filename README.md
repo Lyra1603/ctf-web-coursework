@@ -48,8 +48,8 @@ Việc kiểm tra URL chưa đầy đủ kết hợp với sử dụng dữ li�
 - Xác định luồng dữ liệu từ HTTP request đến điểm thực thi nguy hiểm.
 - Kiểm chứng Command Injection trong môi trường Docker cục bộ.
 - Xác nhận kết quả thông qua marker thử nghiệm.
-- Truy xuất flag trong container local.
-- Tái hiện kết quả trên môi trường Docker dựng độc lập với dữ liệu TEST_ONLY.
+- Đọc được 72 byte khớp mẫu flag từ container local, theo H07.
+- H14 ghi lần chạy trên container original. Mục 8 của `docs/reproduction-guide.md` ghi lần dựng độc lập với TEST_ONLY và kết quả trên clean-test. Hồ sơ ảnh chưa kèm log dựng hoặc đầu ra trực tiếp từ clean-test.
 
 ### 3.3. Biện pháp khắc phục
 
@@ -64,7 +64,7 @@ Việc kiểm tra URL chưa đầy đủ kết hợp với sử dụng dữ li�
 - Đường khai thác đã kiểm chứng không còn tạo được marker trên bản vá.
 - Duy trì chức năng xử lý dữ liệu hợp lệ.
 - Hai đường dẫn file backup trả HTTP 404 sau khi khắc phục.
-- Bộ kiểm thử hồi quy ghi nhận 7/7 trường hợp đạt.
+- Bộ hồi quy lưu ngày 19/11 ghi nhận 7/7. H09 ghi người thực hiện là trợ lý AI.
 
 ### 3.5. Giới hạn nghiên cứu
 
@@ -110,21 +110,22 @@ Biện pháp xử lý:
 - Giải mã và mã hóa lại ảnh trước khi lưu.
 - Giới hạn dung lượng file upload ở mức 512 KiB.
 - Giới hạn chiều rộng và chiều cao ảnh ở mức 2048 pixel.
-- Bổ sung giới hạn HTTP request ở mức 1 MiB tại backend.
+- Bổ sung giới hạn HTTP request ở mức 1 MiB tại backend cho luồng upload.
 - Thay thế log.Fatal() trong quá trình xử lý request bằng cơ chế trả lỗi.
 - Bổ sung cơ chế giải phóng phiên trình duyệt khi kết thúc xử lý.
 
 ### 4.5. Kết quả kiểm thử bản vá
 
-| Kiểm thử | Kết quả |
-|---|---|
-| Đối chứng upload giữa env-fixed và patched | 6/6 đạt |
-| Kiểm thử hồi quy upload trên bản vá v2 | 4/4 đạt |
-| Upload PNG hợp lệ | HTTP 200 |
-| Upload JPG và TXT | HTTP 400 |
-| Upload PNG vượt giới hạn dung lượng | HTTP 400 |
-| Report thiếu ID | HTTP 400 |
-| Healthcheck sau request không hợp lệ | HTTP 200 |
+| Phép thử | Phiên bản | Kết quả và bằng chứng |
+|---|---|---|
+| PNG hợp lệ | v1 (18085) | Chấp nhận, ảnh tại B.5 |
+| JPG và TXT | v1 (18085) | Từ chối, ảnh tại B.5 |
+| Tệp vượt giới hạn | v1 (18085) | HTTP 400, PNG-H17 |
+| Report hợp lệ | v2-final (18087) | HTTP 200, PNG-H18 |
+| Report thiếu ID | Ghi chú B.5 | HTTP 400, chưa kèm ảnh phản hồi |
+| Kiểm tra trạng thái sau lỗi | Ghi chú B.5 | HTTP 200, chưa kèm ảnh phản hồi |
+
+Hồ sơ hiện chưa có ảnh hoặc log xác nhận đủ bốn phép upload trên v2-final.
 
 ### 4.6. Giới hạn nghiên cứu
 
@@ -166,11 +167,19 @@ Các địa chỉ trên tương ứng với môi trường Docker đã sử dụ
 ## 7. Hướng dẫn tái hiện và hồ sơ bằng chứng
 
 - Tài liệu hướng dẫn tái hiện SAFE_CONTENT được lưu trong thư mục docs/.
-- Mã nguồn và Dockerfile PNGiphy được lưu riêng theo từng phiên bản.
-- Các log thực nghiệm được lưu trong thư mục evidence/.
+- `source/pngiphy/` lưu mã và Dockerfile đã sửa môi trường. `patches/pngiphy/` lưu mã bản vá trong repository.
+- Thư mục `evidence/` chứa các log đã đưa lên repository. Một số kết quả khác được ghi trong hồ sơ ảnh hoặc lưu riêng trong workspace.
 - Ảnh chụp màn hình, kết quả kiểm thử và nhận xét kỹ thuật được tổng hợp trong hồ sơ bằng chứng.
 
 [Hồ sơ bằng chứng thực nghiệm SAFE_CONTENT và PNGiphy](https://docs.google.com/document/d/1xWRpB7a8rslbau1SehKrwzTZwEDMCLh9RRA7ZP1UPME/edit)
+
+### Mốc cập nhật trên GitHub
+
+- 14/10/2026: lưu bằng chứng và thử nghiệm SAFE_CONTENT ban đầu (`90f6030`).
+- 22/11/2026: lưu mã và tài liệu SAFE_CONTENT (`10a3eee`).
+- 06/12/2026: lưu bản cập nhật mã, bản vá và tài liệu PNGiphy (`1e3552b`).
+
+Các mốc trên là ngày commit. Thời điểm thực nghiệm được ghi theo log và chú thích trong hồ sơ bằng chứng.
 
 ## 8. Tài liệu tham khảo
 
